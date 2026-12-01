@@ -1,46 +1,50 @@
 # NEXO · Tu círculo, tu seguridad
 
-App web (HTML + CSS + JavaScript puro) tipo Life360: círculos, ubicación en vivo, lugares, SOS y navegación con Waze.
+Proyecto web de HTML, CSS y JavaScript. Incluye círculos, ubicación voluntaria, lugares guardados, alertas SOS y enlaces para navegar con Waze.
 
-## Estructura de carpetas (importante)
+## Archivos y carpetas
 
-```
+```text
 index.html
-css/estilos.css
-js/config.js      <- aquí van tus claves de Supabase
-js/datos.js
-js/supabase.js
-js/app.js
-supabase/esquema.sql
+styles.css
+js/
+  config.js
+  datos.js
+  supabase.js
+  app.js
+supabase/
+  esquema.sql
 ```
 
-## Dos modos
+## Probar sin Supabase (modo local)
 
-| Modo | Cuándo | Qué significa |
-| --- | --- | --- |
-| **Local** | `js/config.js` vacío | Todo vive en el navegador (localStorage). Cuentas demo: `alicia@nexo.app` / `demo123`. **Un círculo creado en un dispositivo NO existe en otro**, por eso un código "no existe" si lo pruebas desde otro celular o navegador. |
-| **Nube (real)** | `js/config.js` con tus claves | Usuarios reales, círculos y ubicación compartidos entre dispositivos en tiempo real. |
+1. Abre el proyecto con un servidor local (por ejemplo, Live Server en VS Code).
+2. Deja `supabaseUrl` y `supabaseAnonKey` vacíos en `js/config.js`.
+3. Entra con una de estas cuentas DEMO locales:
+   - `usuario@gmail.com` / `usuario1234`
+   - `arym@gmail.com` / `1234567`
 
-## Activar la nube (5 minutos)
+Estas cuentas locales son solo de demostración. No son autenticación segura y sus datos viven en ese navegador; no se comparten entre dispositivos. Los usuarios creados en modo local se guardan en `localStorage`.
 
-1. Crea un proyecto gratis en https://supabase.com
-2. **SQL Editor** → pega **todo** `supabase/esquema.sql` → *Run*. (Se puede volver a ejecutar sin perder datos.)
-3. **Authentication → Providers → Email** → desactiva **Confirm email** (si no, cada cuenta nueva debe confirmar su correo).
-4. **Project Settings → API** → copia *Project URL* y *anon public key* y pégalos en `js/config.js`.
-5. Publica la carpeta con **HTTPS** (GitHub Pages, Netlify, Vercel). El GPS del navegador no funciona sin HTTPS (solo en `localhost`).
+## Activar Supabase (modo nube)
 
-## Agregar personas con correo y contraseña
+1. Crea un proyecto en Supabase.
+2. En **SQL Editor**, ejecuta el archivo completo `supabase/esquema.sql`.
+3. En **Authentication → Providers → Email**, configura la confirmación de correo según cómo quieras probar el registro. Si está activada, los usuarios deberán confirmar el correo.
+4. En **Project Settings → API**, copia el **Project URL** y la clave **anon/public**.
+5. Pega esos dos valores en `js/config.js`.
+6. Publica el proyecto con HTTPS para que el GPS del navegador esté disponible.
 
-Como líder o co-líder: **Grupo → Ver círculo → + Agregar integrante** (o **Perfil → Agregar personas**).
-Escribes nombre, correo y contraseña (o tocas *Generar*). La app crea la cuenta, la suma al círculo y te muestra los datos para copiarlos o mandarlos por WhatsApp. La persona entra desde la pantalla de login con ese correo y contraseña.
+**Importante:** no pegues una clave `service_role` en el navegador. No borres ni vuelvas a crear tus cuentas existentes. La app inicia sesión con las cuentas que ya estén registradas en el proyecto Supabase configurado.
 
-## Unirse a un círculo
+## Privacidad y límites
 
-- Con el **código** (ej. `NEXO8UBZ`; no importan mayúsculas ni espacios).
-- Con el **enlace** o el **QR** que genera el líder (en la nube el enlace lleva solo el código).
+- La ubicación empieza oculta y solo se solicita cuando la persona activa compartir ubicación.
+- Si el GPS no está disponible, NEXO no inventa coordenadas.
+- Un SOS puede enviarse sin ubicación; en ese caso no mostrará navegación a Waze.
+- El navegador puede pausar el GPS cuando la pestaña está en segundo plano o la pantalla está bloqueada.
+- La eliminación de una cuenta de Supabase no se hace desde el navegador: requiere una función segura del servidor. El botón informa esta limitación y no simula que la cuenta fue borrada.
 
-## Notas
+## Importante para probar
 
-- Cada cuenta nueva (que no venga de invitación) arranca con su propio círculo "Mi círculo".
-- La ubicación está **oculta por defecto**: cada persona debe activarla (hay un botón en el mapa).
-- El navegador pausa el GPS con la pantalla bloqueada; para eso haría falta una app nativa.
+El modo local y el modo nube son independientes. Si configuraste Supabase, las cuentas locales de demostración no inician sesión en Supabase. Para volver al modo local, deja vacíos los dos campos de `js/config.js`.
